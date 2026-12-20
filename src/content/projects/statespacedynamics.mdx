@@ -1,0 +1,70 @@
+---
+title: StateSpaceDynamics.jl
+subtitle: Fast latent state-space modeling in Julia · JOSS 2025 · third of five authors
+summary: The first full state-space modeling toolkit in Julia. I implemented the mixture models, the original HMMs and their emission models, and parts of the LDS code, then profiled and restructured the hot paths for speed.
+status: Published in JOSS
+tags: [Julia, HMM, LDS, EM, performance]
+cover: ssd/lds-benchmark
+featured: true
+order: 1
+links:
+  - { label: Paper, href: 'https://doi.org/10.21105/joss.08077' }
+  - { label: Code, href: 'https://github.com/depasquale-lab/StateSpaceDynamics.jl' }
+  - { label: Docs, href: 'https://depasquale-lab.github.io/StateSpaceDynamics.jl/stable' }
+---
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+A lot of data in neuroscience comes in as noisy, high-dimensional measurements, such as spike counts
+or behavior across trials. The usual way to model it is to assume a low-dimensional hidden process
+drives it. **State-space models** make that precise: a latent state evolves over time, and each
+observation is a noisy readout of it.
+
+Python has mature libraries for these models (ssm, Dynamax), but Julia had no comprehensive
+equivalent. StateSpaceDynamics.jl is the first full state-space toolkit in Julia, with a comparable
+range of models. It covers Gaussian and Poisson LDS, switching LDS (SLDS/rSLDS), HMMs, mixture models
+and probabilistic PCA behind one `fit!` interface, and it handles trial-structured data natively.
+
+## My contribution
+
+**Models.** I implemented the mixture models, the package’s original HMM implementation and its
+emission models, and parts of the LDS code. I also wrote the tests and documentation for all of them.
+
+**Performance engineering.** I profiled the hot paths and removed repeated memory allocation by
+preallocating buffers and using `@views`. I also used the structure of the problem. In the Laplace
+approximation for the Poisson LDS, each latent state couples only to its neighbors in time, so the
+Hessian of the log-joint is block-tridiagonal:
+
+$$
+\nabla^2_{\mathbf{x}_{1:T}} \log p(\mathbf{x}_{1:T}, \mathbf{y}_{1:T}) =
+\begin{pmatrix}
+D_1 & U_1 & & \\
+U_1^{\top} & D_2 & \ddots & \\
+& \ddots & \ddots & U_{T-1} \\
+& & U_{T-1}^{\top} & D_T
+\end{pmatrix}.
+$$
+
+Solving with that structure makes each Newton step $\mathcal{O}(T d^3)$ instead of
+$\mathcal{O}(T^3 d^3)$: linear in sequence length rather than cubic.
+
+**Ecosystem integration.** Our in-house HMM code was slower and less flexible than
+HiddenMarkovModels.jl. We dropped it and worked with that package’s author to add the features we
+needed to call it directly, which made HMM fitting about 20% faster.
+
+**Type genericity.** This is the design decision I’d defend. Model types are parametric instead of
+locked to `Float64`, so users’ own number and array types pass straight through, and the package
+composes with the rest of the Julia ecosystem.
+
+## Results
+
+- **Published** in the Journal of Open Source Software (vol. 10, no. 115, Nov 2025) after several
+  rounds of open review.
+- **Speed.** In the LDS benchmark, runtime grows linearly with sequence length. At $T = 1000$,
+  StateSpaceDynamics.jl is roughly **3–11× faster than pykalman** and within roughly **1.5–4× of
+  Dynamax**, which compiles through JAX/XLA.
+- **HMM fitting is ~20% faster** since the HiddenMarkovModels.jl integration.
+- **In use** for probabilistic modeling in neuroscience. Version 1.0.1 is coming in the next few months.
+
+<Figure src="ssd/lds-benchmark" n={1} wide caption="LDS fitting benchmark: median runtime vs. sequence length T for StateSpaceDynamics.jl, Dynamax and pykalman. Each panel is one model size (latent and observation dimension). Redrawn from the benchmark data in the package repository." />

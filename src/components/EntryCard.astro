@@ -1,0 +1,21 @@
+---
+import { findAsset, url } from '../lib/assets';
+
+interface Props {
+  href: string; title: string; subtitle: string; summary: string;
+  status?: string; tags?: string[]; cover?: string;
+}
+const { href, title, subtitle, summary, status, tags = [], cover } = Astro.props;
+const img = cover ? findAsset(`figures/${cover}`) : null;
+---
+<a class="card" href={url(href)}>
+  {img ? <div class="thumb"><img src={img} alt="" loading="lazy" /></div>
+       : <div class="thumb empty">{cover ? 'figure pending' : ''}</div>}
+  <div>
+    {status && <div class="status">{status}</div>}
+    <h3>{title}</h3>
+    <p class="sub">{subtitle}</p>
+    <p>{summary}</p>
+    {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+  </div>
+</a>

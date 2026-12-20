@@ -1,0 +1,97 @@
+---
+title: Simulation-based inference for drift-diffusion models
+subtitle: Bayesian inference when the likelihood can’t be written down · PyTorch, sbi, normalizing flows
+summary: Trained a neural posterior estimator on 1M simulated decision trials so a new session can be fit in seconds, then used calibration and recovery checks to find which parameters the data can actually identify.
+status: Research · DePasquale lab
+tags: [PyTorch, sbi, normalizing flows, SBC, HPC]
+cover: sbi/posterior-pairplot
+featured: true
+order: 2
+links:
+  - { label: Code, href: 'https://github.com/jfour1e/SBI-for-Diffusion-Models' }
+---
+import Figure from '../../components/Figure.astro';
+import Callout from '../../components/Callout.astro';
+import Todo from '../../components/Todo.astro';
+
+<Callout label="The short version: a pizza">
+Imagine being handed a finished pizza and asked for the recipe: which ingredients went in,
+how hot the oven was, and how long it baked. No formula runs backward from a pizza to its recipe.
+But you *can* run the kitchen forward. So you bake a million pizzas from recipes you choose, and train a
+network to look at a pizza and tell you which recipes could have produced it. After that, any new
+pizza gets its recipe, with error bars, in seconds.
+
+Here the recipe is a decision model’s parameters, the kitchen is a simulator, and each pizza is one
+session of an animal’s choices and reaction times.
+</Callout>
+
+## The problem
+
+In a pulse-based decision task, evidence arrives as a train of discrete flashes. The model is an
+accumulator. A decision variable $x_t$ evolves as an Ornstein–Uhlenbeck process that leaks back
+toward zero, and each flash $s_k$ kicks it by an amount set by the drift $v$:
+
+$$
+dx_t = -\lambda\, x_t\, dt + \sigma\, dW_t + v \textstyle\sum_k s_k\, \delta(t - t_k),
+\qquad x_0 = a_0 B,\ \ a_0 \in (0,1) .
+$$
+
+The animal commits to a choice when $x_t$ first hits $0$ or the bound $B$, and the reaction time is
+that hitting time plus a non-decision time $\tau$. The model has five parameters,
+
+$$
+\theta = (a_0,\ \lambda,\ v,\ B,\ \tau),
+$$
+
+the starting point (as a fraction of the bound), the leak, the drift, the bound, and the
+non-decision time.
+
+Fitting $\theta$ needs the likelihood $p(\text{choice}, \text{RT} \mid \theta, \text{pulses})$, which is the
+first-passage density of a leaky, noisy process with pulsed input and absorbing bounds. It has no
+closed form, and numerical approximations are slow and depend on each trial’s pulse sequence.
+Simulating the model, however, is cheap.
+
+## What I built
+
+- **Simulator (PyTorch).** A batched, GPU-friendly version of the SDE above on a fine time grid,
+  with absorbing bounds, a non-decision time and a response deadline.
+- **First attempt: MNLE.** A network learns the likelihood of a single trial, and MCMC samples the
+  posterior. The posterior marginals came out degenerate, so I changed approach.
+- **Session-level NPE.** A permutation-invariant (DeepSets) network embeds every trial in a session,
+  masks out timeouts, and averages. A neural spline flow then maps that summary straight to
+  $p(\theta \mid x)$. Inference is fully amortized: train once, and fitting a new session is a forward
+  pass with no MCMC.
+- **Scale.** Trained on up to 1M simulated trials on BU’s HPC cluster. I varied network width and
+  depth and the flow’s expressivity (number of transforms and spline bins).
+
+## How I validated it
+
+Two checks answer two different questions.
+
+**Is the uncertainty honest?** That’s simulation-based calibration (SBC). Draw $\theta^\ast$ from the
+prior, simulate a session, sample the posterior, and record where $\theta^\ast$ ranks among the samples.
+If the posterior is calibrated, those ranks are uniform over many repeats.
+
+<Figure src="sbi/sbc-rank-histograms" n={1} wide caption="SBC on 100 simulated sessions, 5,000 posterior samples each. Every bin sits inside the 99% band expected if ranks were uniform (shaded), so the posterior is neither over- nor under-confident for any parameter." />
+
+**Does the posterior find the truth?** That’s parameter recovery: simulate from known parameters
+and check whether the posterior concentrates around them.
+
+<Figure src="sbi/posterior-pairplot" n={2} caption="Posterior for one simulated session (red = true parameters). Drift <em>v</em> and bound <em>B</em> lie along a narrow ridge. The non-decision time τ barely moves from its prior." />
+
+<Figure src="sbi/parameter-recovery" n={3} wide caption="Parameter recovery across many simulated sessions: posterior mean (± 1 sd) against the true value, one panel per parameter. Points on the diagonal are recovered; a flat cloud means the data carry no information about that parameter." />
+
+## What the checks showed
+
+- **Calibration was good** for every parameter: no rank histogram leaves the uniform band (Fig. 1).
+- **Drift and bound trade off.** A stronger drift toward a higher bound produces nearly the same
+  choices and reaction times. In pizza terms, it’s a hotter oven for a shorter time. The posterior
+  doesn’t hide this: it returns a ridge instead of a point (Fig. 2).
+- **τ is not identified in this setup.** Its posterior looks like its prior.
+
+## What I took away
+
+SBC passed for τ even though the model learned nothing about τ. That isn’t a contradiction: a
+posterior that just returns the prior is perfectly calibrated. **Calibration tells you whether the
+uncertainty is honest. Only recovery tells you whether the data are informative.** Validation’s job
+is to show what the data *can’t* distinguish, and I read a backtest with the same skepticism.

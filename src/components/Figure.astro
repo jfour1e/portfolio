@@ -1,0 +1,28 @@
+---
+/**
+ * <Figure src="sbi/posterior-pairplot" caption="..." n={1} wide />
+ * `src` is relative to /public/figures and has NO extension: .svg/.png/.webp/.jpg all work.
+ * If the file doesn't exist yet, dev shows a dashed placeholder naming the file to add;
+ * the production build simply omits the figure.
+ */
+import { findAsset, isDev } from '../lib/assets';
+
+interface Props { src: string; caption?: string; alt?: string; n?: number | string; wide?: boolean; }
+const { src, caption, alt, n, wide = false } = Astro.props;
+const url = findAsset(`figures/${src}`);
+---
+{url ? (
+  <figure class={wide ? 'wide' : undefined}>
+    <img src={url} alt={alt ?? caption ?? ''} loading="lazy" decoding="async" />
+    {caption && <figcaption>{n && <span class="fig-n">Fig. {n}.</span>}<Fragment set:html={caption} /></figcaption>}
+  </figure>
+) : isDev ? (
+  <figure class={wide ? 'wide' : undefined}>
+    <div class="fig-placeholder">
+      <div>missing figure</div>
+      <div><strong>public/figures/{src}.png</strong></div>
+      <div>(.png / .jpg / .svg all work)</div>
+    </div>
+    {caption && <figcaption>{n && <span class="fig-n">Fig. {n}.</span>}<Fragment set:html={caption} /></figcaption>}
+  </figure>
+) : null}

@@ -1,0 +1,40 @@
+---
+title: What drives the severity of US car accidents?
+subtitle: DS 110 final project · with Shaurya Gupta and Jay Patel · Python, TensorFlow, Plotly
+summary: Cleaned 7M+ US accident records, modeled crash severity with a regularized neural network and a random forest, tested which weather and road conditions matter, and mapped crash density county by county.
+tags: [Python, TensorFlow, scikit-learn, Plotly]
+cover: car-crash/county-density-map
+order: 4
+links:
+  - { label: Code, href: 'https://github.com/jfour1e/Car-Crash-Data-Analysis-' }
+---
+import Figure from '../../components/Figure.astro';
+
+## Question
+
+Which factors drive the frequency and severity of car accidents in the United States, and can they
+be predicted from historical data? We used the Kaggle US Accidents dataset: 7M+ accident reports
+with weather, visibility and road-feature fields.
+
+## What we did
+
+- **Data preparation.** Loaded only the columns we needed instead of reading everything and dropping
+  later, which matters at this size. We filled missing temperature and visibility with column means
+  and one-hot encoded weather conditions.
+- **Neural network (TensorFlow/Keras).** Predicts severity from visibility, temperature, weather
+  condition and stop-sign presence. L1/L2 regularization, dropout and batch normalization limit
+  overfitting, and the learning rate drops on plateaus with early stopping.
+- **Random forest.** The same features as a regression on severity, as a baseline before the network.
+- **Statistical tests.** t-tests comparing mean severity across pairs of weather conditions, and a
+  χ² test of whether a nearby traffic signal changes the mix of severity-1 and severity-4 crashes.
+
+## Results
+
+- **Neural network:** 80% test accuracy on severity.
+- **Random forest:** MSE of 0.231 on severity.
+- **Traffic signals:** the χ² test found a clear association between a nearby signal and crash
+  severity.
+- **Weak linear structure:** no single variable correlated strongly with severity, and mean
+  temperature by state showed no relationship with mean severity.
+
+<Figure src="car-crash/county-density-map" n={1} wide caption="Accident count per county (log scale; blank counties have no records), built with Plotly as an interactive, zoomable map. No strong regional pattern stands out beyond slightly elevated counts in the Midwest, which may reflect how the data were collected." />

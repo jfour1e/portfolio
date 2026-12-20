@@ -1,0 +1,5 @@
+---
+/** Note to self. Visible under `npm run dev` only; never rendered on the live site. */
+import { isDev } from '../lib/assets';
+---
+{isDev && <div class="todo"><slot /></div>}

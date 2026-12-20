@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { getCollection } from 'astro:content';
+import { publications, notes, ME } from '../data/publications';
+import { findAsset, isDev, url } from '../lib/assets';
+import Todo from '../components/Todo.astro';
+
+const entries = (await getCollection('research', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const noteFiles = notes.map((n) => ({ ...n, url: findAsset(n.file, ['.pdf']) }));
+---
+<Base title="Research" description="Research on time-varying models of decision-making: regime switching and simulation-based inference.">
+  <section class="prose">
+    <p class="label">Research</p>
+    <h1>How do decision strategies change over time?</h1>
+    <p class="lede muted" style="font-size:1.2rem">
+      I’ve built progressively harder models of how an animal’s decision strategy evolves across a
+      session. I started with regime switching (a DDM-HMM), then moved to simulation-based inference once
+      the likelihood became intractable. The constant is that I don’t trust a fit until I’ve shown on
+      simulated data that I can recover the true parameters.
+    </p>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="cards">
+      {entries.map((e) => (
+        <EntryCard href={`/research/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
+          summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
+      ))}
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>Where it started: a DDM-HMM</h2>
+    <p>
+      The DDM-HMM is a hidden Markov model whose states are drift-diffusion models. The animal moves
+      between a few latent states, each with its own drift, bias and decision-commitment time, fit jointly
+      to choices and reaction times. Rats trained around the clock in an autonomous facility produced over
+      half a million trials. The model found recurring states that line up with feeding schedules and the
+      light–dark cycle.
+    </p>
+    <Todo>Add one sentence on your own contribution to the DDM-HMM (e.g. what you implemented or fit).</Todo>
+    <div class="links">
+      <a href="https://www.biorxiv.org/content/10.64898/2026.05.25.727672v1">Preprint (bioRxiv 2026)</a>
+      <a href="https://github.com/depasquale-lab/24_Hour_Behavior">Code</a>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>Publications</h2>
+    <ul class="pubs">
+      {publications.map((p) => (
+        <li>
+          <div class="t">{p.title}</div>
+          <div class="a">
+            {p.authors.map((a, i) => (<><span class={a === ME ? 'me' : undefined}>{a}</span>{i < p.authors.length - 1 ? ', ' : ''}</>))}
+          </div>
+          <div class="a"><em>{p.venue}</em>, {p.year}</div>
+          <div class="links" style="margin-top:.4rem">
+            {p.links.map((l) => <a href={url(l.href)} class={l.href.startsWith('/') ? 'internal' : undefined}>{l.label}</a>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Technical notes</h2>
+    <ul class="pubs">
+      {noteFiles.map((n) => (n.url || isDev) && (
+        <li>
+          <div class="t">{n.title}</div>
+          <p class="a" style="margin:.2rem 0 .4rem">{n.summary}</p>
+          {n.url ? <div class="links"><a href={n.url}>PDF</a></div>
+                 : <div class="todo">Add public/{n.file}.pdf</div>}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

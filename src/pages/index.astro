@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { site } from '../data/site';
+import { reading, interests } from '../data/reading';
+import { findAsset, isDev, url } from '../lib/assets';
+import { getCollection } from 'astro:content';
+
+const headshot = findAsset('headshot');
+const cv = findAsset('cv', ['.pdf']);
+
+const current = reading.filter((p) => p.status === 'reading');
+const recent = reading.filter((p) => p.status === 'read');
+const showTake = (t: string) => t.trim().length > 0;
+
+const research = (await getCollection('research', (e) => !e.data.draft && e.data.featured)).map((e) => ({ ...e, base: 'research' }));
+const projects = (await getCollection('projects', (e) => !e.data.draft && e.data.featured)).map((e) => ({ ...e, base: 'projects' }));
+const featured = [...research, ...projects].sort((a, b) => (a.base === b.base ? a.data.order - b.data.order : a.base === 'research' ? -1 : 1));
+---
+<Base>
+  <section class="hero">
+    <div>
+      <p class="label">Applied Mathematics & Data Science · Boston University</p>
+      <h1>{site.name}</h1>
+      <p class="lede">
+        I build probabilistic models of systems that change over time, and I don’t trust a fit
+        until I’ve shown on simulated data that it recovers the parameters it claims to measure.
+      </p>
+      <div class="links">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a href={site.github}>GitHub</a>
+        <a href={site.linkedin}>LinkedIn</a>
+        {cv && <a href={cv}>CV (PDF)</a>}
+      </div>
+    </div>
+    {headshot ? <img class="headshot" src={headshot} alt={`Photo of ${site.name}`} />
+              : isDev ? <div class="headshot empty">public/headshot.jpg</div> : null}
+  </section>
+
+  <section class="two-col">
+    <div>
+      <p class="label">About</p>
+      <p>
+        I’m a senior at Boston University finishing a dual degree in applied mathematics and data
+        science (December 2026). Most of my work is about inferring hidden structure from noisy
+        sequential data: how an animal’s decision strategy shifts over thousands of trials, or how
+        much risk a portfolio is really taking against its benchmark.
+      </p>
+      <p>
+        In <a href="https://github.com/depasquale-lab">Brian DePasquale’s computational neuroscience lab</a>,{' '}
+        I co-authored <a href={url('/projects/statespacedynamics/')}>StateSpaceDynamics.jl</a>, a Julia library for
+        state-space models published in JOSS, and contributed to a{' '}
+        <a href={url('/research/')}>state-dependent drift-diffusion model</a> of rat decision-making. I also built a
+        simulation-based inference pipeline for decision models whose likelihood can’t be written down.
+      </p>
+      <p>
+        On the finance side, I’m Chief Risk Officer of the BU Finance & Investment Club, where I built the
+        factor-model risk system and optimizer that now rebalances the club’s $1.3M equity fund. What links
+        the two is the same habit: I want to know what the data can and can’t tell me before I trust a
+        result, whether that result is a posterior or a backtest.
+      </p>
+    </div>
+    <aside>
+      <p class="label">Interests</p>
+      <ul class="interests">{interests.map((i) => <li>{i}</li>)}</ul>
+    </aside>
+  </section>
+
+  {(current.length > 0 || isDev) && (
+    <section class="prose">
+      <h2>Currently reading</h2>
+      {current.length === 0 && <div class="todo">Add papers with status: 'reading' in src/data/reading.ts</div>}
+      <ul class="reading">
+        {current.map((p) => (
+          <li>
+            <p class="cite"><a href={p.href}>{p.title}</a></p>
+            <p class="meta">{p.authors} · {p.venue} {p.year}</p>
+            <p class="muted" style="font-size:1rem;margin:0 0 .4rem">{p.why}</p>
+            {showTake(p.take) && <p class="take">{p.take}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="prose">
+    <h2>Recently read</h2>
+    <ul class="reading">
+      {recent.map((p) => (
+        <li>
+          <p class="cite"><a href={p.href}>{p.title}</a></p>
+          <p class="meta">{p.authors} · {p.venue} {p.year}</p>
+          <p class="muted" style="font-size:1rem;margin:0 0 .4rem">{p.why}</p>
+          {showTake(p.take) ? <p class="take">{p.take}</p>
+            : isDev && <div class="todo">Add your take in src/data/reading.ts</div>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Selected work</h2>
+    <div class="cards">
+      {featured.map((e) => (
+        <EntryCard href={`/${e.base}/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
+          summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
+      ))}
+    </div>
+  </section>
+</Base>

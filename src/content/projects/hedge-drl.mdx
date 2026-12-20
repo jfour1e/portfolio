@@ -1,0 +1,85 @@
+---
+title: Can Soft Actor-Critic learn to hedge?
+subtitle: Deep RL stress-tested on 2008, COVID and 2022 · with Jay Patel
+summary: Built a Gymnasium environment and SAC agent for dynamic hedging across SPY, QQQ, GLD, TLT and SHY, then tested it on crises it never saw. The honest headline is that it didn’t beat simple baselines out of sample, and the write-up explains why.
+tags: [Python, stable-baselines3, Gymnasium, reinforcement learning]
+cover: hedge-drl/crisis-equity-curves
+featured: true
+order: 2
+links:
+  - { label: Code, href: 'https://github.com/Jay2541/Hedge-Ratio-DRL-Agent' }
+---
+import Figure from '../../components/Figure.astro';
+import Todo from '../../components/Todo.astro';
+
+*I built the RL agent and environment. Jay Patel built the baselines and led the paper write-up.*
+
+## Overview
+
+Equity investors hedge against shocks like 2008 and COVID, but there’s no standard hedging policy
+that adapts as market regimes change. We tested whether **Soft Actor-Critic** (SAC), an off-policy RL
+algorithm for continuous actions, could learn a dynamic hedge. The portfolio held SPY and QQQ as the
+equity side and GLD, TLT and SHY as candidate hedges. The agent could only go long and had to keep at
+least 30% in equities. We evaluated it on crisis periods it never saw in training.
+
+## My contribution
+
+**Environment.** A custom Gymnasium environment. Actions pass through a softmax so they map to valid
+long-only weights. It enforces the 30% equity floor, charges linear transaction costs on turnover, and
+runs 252-day episodes.
+
+**State representation.** This was the hardest part. Compact summary-statistic states (recent
+prices, covariances, rolling returns and volatilities) never produced a profitable policy. What worked
+was the normalized price tensor from Jiang et al. (2017): each asset’s high, low and close over 20
+days, scaled by its latest close, plus the previous day’s weights and 80-day volatilities.
+
+**Reward.** A Sharpe-style reward: log return divided by rolling volatility, minus an optional penalty
+on volatility above a target and a penalty on turnover:
+
+$$
+r_t = \frac{\log(V_t / V_{t-1})}{\hat\sigma_t}
+\;-\; \lambda_{\text{vol}} \max(0,\ \hat\sigma^{\text{ann}}_t - \sigma^\ast)^2
+\;-\; \lambda_{\text{turn}} \lVert w_t - w_{t-1} \rVert_1 .
+$$
+
+Strong volatility penalties made the agent over-hedge, so I kept that penalty light.
+
+**Training.** SAC (stable-baselines3) for 300k steps, in two experiments. **A:** hold each crisis out of
+training entirely. **B:** compare three hyperparameter settings, Baseline, Aggressive and Patient.
+
+## Results
+
+**The honest headline: SAC did not beat simple baselines out of sample.**
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Held-out period</th><th>RL agent</th><th>Equal weight</th><th>Static hedge</th><th>Min-variance*</th></tr></thead>
+  <tbody>
+    <tr><td>2008 crisis</td><td class="hl">−0.13</td><td>0.57</td><td>0.39</td><td>1.90</td></tr>
+    <tr><td>COVID 2020</td><td class="hl">1.21</td><td>1.54</td><td>1.37</td><td>1.27</td></tr>
+    <tr><td>2022–24</td><td class="hl">−0.10</td><td>0.42</td><td>0.45</td><td>1.33</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Sharpe ratios. *The min-variance baseline had no equity floor, so it could move almost entirely into short-term Treasuries, and its small drawdowns partly reflect that freedom. The fairer comparison is against equal weight and the static hedge, which both stay invested in equities.</p>
+</div>
+
+<Figure src="hedge-drl/crisis-equity-curves" n={1} wide caption="Out-of-sample equity curves on the three held-out periods: RL agent vs. equal weight, static hedge and minimum variance." />
+
+**Behavior.** In 2022–24 the agent concentrated in QQQ and never re-entered the market during the
+2023 recovery, so it stayed in drawdown while the baselines recovered. It was chasing recent momentum
+instead of learning how the hedge assets relate to equities.
+
+<Figure src="hedge-drl/allocation-heatmap-2022" n={2} wide caption="Agent weights through 2022–24 (top) and their difference from equal weight (bottom)." />
+
+**Hyperparameters.** The Patient variant (lower learning rate, stronger turnover penalty, longer
+horizon) had a Sharpe ratio of 0.37 in 2008, against −0.11 for the Baseline setting. In COVID’s sharp
+V-shaped rebound the two were about even (1.83 vs. 1.85). In a noisy, low-signal problem, slowing
+down how fast the policy updates was the change that helped most.
+
+<Figure src="hedge-drl/hyperparameter-comparison" n={3} wide caption="Experiment B: Sharpe ratio by hyperparameter setting in the 2008 and COVID test periods." />
+
+## What I’d change
+
+- Sample by information flow (e.g., volume bars) instead of fixed daily bars.
+- Add macro features so the agent can tell regimes apart.
+- Give min-variance the same equity floor so the comparison is fair.
