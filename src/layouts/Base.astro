@@ -6,12 +6,14 @@ import '@fontsource/jetbrains-mono/400.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { site, nav } from '../data/site';
-import { url } from '../lib/assets';
+import { url, findAsset, isDev } from '../lib/assets';
 
 interface Props { title?: string; description?: string; }
 const { title, description = `${site.name}: ${site.tagline}.` } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name}`;
 const path = Astro.url.pathname;
+const hasCv = findAsset('cv', ['.pdf']) !== null;
+const links = nav.filter((n) => n.href !== '/cv/' || hasCv || isDev);
 const norm = (p: string) => p.replace(/\/+$/, '') + '/';
 const isActive = (href: string) => (href === '/' ? norm(path) === norm(url('/')) : norm(path).startsWith(norm(url(href))));
 ---
@@ -31,7 +33,7 @@ const isActive = (href: string) => (href === '/' ? norm(path) === norm(url('/'))
       <div class="wrap">
         <a class="brand" href={url('/')}>{site.name}</a>
         <nav class="site-nav" aria-label="Main">
-          {nav.map((n) => <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
+          {links.map((n) => <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
         </nav>
       </div>
     </header>

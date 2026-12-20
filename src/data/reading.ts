@@ -2,6 +2,7 @@
  * Reading log shown on the home page.
  * status: 'reading' -> "Currently reading"; 'read' -> "Recently read" (newest first).
  * take: your own 2–4 sentence opinion. Leave '' and it is simply hidden on the live site.
+ * Apostrophes: use ’ (Option-Shift-]) or \' inside these single-quoted strings.
  */
 export type Paper = {
   title: string;
@@ -36,6 +37,16 @@ export const reading: Paper[] = [
     take: '',
   },
   {
+    title: 'Statistical Learning Theory for Control: A Finite Sample Perspective',
+    authors: 'A. Tsiamis, I. Ziemann, N. Matni, G. J. Pappas',
+    venue: 'arXiv:2209.05423',
+    year: 2022,
+    href: 'https://arxiv.org/abs/2209.05423',
+    status: 'reading',
+    why: 'A survey of finite-sample results for learning to control unknown systems, focused on linear system identification and the linear quadratic regulator.',
+    take: 'Control theory is an area I know little about, but it keeps coming up in neuroscience, from latent representations of motor patterns to robotics.',
+  },
+  {
     title: 'Extracting the dynamics of behavior in sensory decision-making experiments',
     authors: 'N. A. Roy, J. H. Bak, A. Akrami, C. D. Brody, J. W. Pillow',
     venue: 'Neuron',
@@ -55,23 +66,22 @@ export const reading: Paper[] = [
     why: 'A latent model that infers whether the latent state is moving smoothly or jumping, fit with a simple EM procedure.',
     take: '',
   },
-  {
-    title: 'A Deep Reinforcement Learning Framework for the Financial Portfolio Management Problem',
-    authors: 'Z. Jiang, D. Xu, J. Liang',
-    venue: 'arXiv:1706.10059',
-    year: 2017,
-    href: 'https://arxiv.org/abs/1706.10059',
-    status: 'read',
-    why: 'Introduced the normalized price-tensor state that made our SAC hedging agent trainable.',
-    take: '',
-  },
 ];
 
 export const interests = [
-  'State-space & latent-variable models',
-  'Simulation-based & Bayesian inference',
-  'Identifiability and model validation',
-  'Portfolio construction & risk',
+  // work
+  'Latent variable modeling',
   'Machine learning for financial time series',
+  'Bayesian inference',
+  'Market microstructure & optimal execution',
+  'Commodities & energy markets',
+  'Derivatives & option pricing',
+  'Learning for control',
   'Fast numerical code (Julia, Rust)',
+  // outside work
+  'Tennis & squash',
+  'Climbing & bouldering',
+  'Road cycling & running',
+  'Jazz',
+  'Classic Le Mans race cars',
 ];

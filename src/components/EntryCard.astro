@@ -1,5 +1,5 @@
 ---
-import { findAsset, url } from '../lib/assets';
+import { findAsset, url, isDev } from '../lib/assets';
 
 interface Props {
   href: string; title: string; subtitle: string; summary: string;
@@ -10,7 +10,7 @@ const img = cover ? findAsset(`figures/${cover}`) : null;
 ---
 <a class="card" href={url(href)}>
   {img ? <div class="thumb"><img src={img} alt="" loading="lazy" /></div>
-       : <div class="thumb empty">{cover ? 'figure pending' : ''}</div>}
+       : <div class="thumb empty">{isDev && cover ? `figures/${cover}` : ''}</div>}
   <div>
     {status && <div class="status">{status}</div>}
     <h3>{title}</h3>

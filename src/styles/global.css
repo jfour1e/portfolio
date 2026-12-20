@@ -207,3 +207,25 @@ td.hl { color: var(--accent); font-weight: 650; }
   .compact li { grid-template-columns: 1fr; gap: 0.4rem; }
   .site-header .wrap { flex-direction: column; gap: 0.5rem; }
 }
+
+
+/* ---------- CV page ---------- */
+.cv-frame { margin-top: 2rem; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: #fff; }
+.cv-frame object { display: block; width: 100%; height: 88vh; min-height: 40rem; }
+.cv-fallback { padding: 2rem; font-family: var(--sans); color: var(--ink-2); }
+@media (max-width: 760px) {
+  /* phones render embedded PDFs poorly: show the buttons only */
+  .cv-frame { display: none; }
+}
+
+/* ---------- Home: featured work as two side-by-side cards ---------- */
+.hero ~ section .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.hero ~ section .card {
+  grid-template-columns: 1fr; gap: 1rem;
+  border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1rem 1.25rem;
+  transition: border-color 0.15s;
+}
+.hero ~ section .card:last-child { border-bottom: 1px solid var(--rule); }
+.hero ~ section .card:hover { border-color: var(--accent); }
+.hero ~ section .card .thumb { aspect-ratio: 16 / 9; }
+@media (max-width: 760px) { .hero ~ section .cards { grid-template-columns: 1fr; } }
