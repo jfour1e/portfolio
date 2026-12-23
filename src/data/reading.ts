@@ -73,15 +73,11 @@ export const interests = [
   'Latent variable modeling',
   'Machine learning for financial time series',
   'Bayesian inference',
-  'Market microstructure & optimal execution',
-  'Commodities & energy markets',
-  'Derivatives & option pricing',
-  'Learning for control',
-  'Fast numerical code (Julia, Rust)',
+  'Equity and Energy Commodity Markets', 
   // outside work
   'Tennis & squash',
-  'Climbing & bouldering',
   'Road cycling & running',
+  'Rock Climbing',
   'Jazz',
   'Classic Le Mans race cars',
 ];

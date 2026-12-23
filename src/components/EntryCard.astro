@@ -1,14 +1,21 @@
 ---
+/**
+ * A project/research card.
+ * With `href`: the whole card is a link to its own page.
+ * Without `href`: the card isn't clickable and shows its `links` (Paper, Code…) instead.
+ */
 import { findAsset, url, isDev } from '../lib/assets';
 
 interface Props {
-  href: string; title: string; subtitle: string; summary: string;
+  href?: string; title: string; subtitle: string; summary: string;
   status?: string; tags?: string[]; cover?: string;
+  links?: { label: string; href: string }[];
 }
-const { href, title, subtitle, summary, status, tags = [], cover } = Astro.props;
+const { href, title, subtitle, summary, status, tags = [], cover, links = [] } = Astro.props;
 const img = cover ? findAsset(`figures/${cover}`) : null;
+const Tag = href ? 'a' : 'div';
 ---
-<a class="card" href={url(href)}>
+<Tag class={href ? 'card' : 'card static'} href={href ? url(href) : undefined}>
   {img ? <div class="thumb"><img src={img} alt="" loading="lazy" /></div>
        : <div class="thumb empty">{isDev && cover ? `figures/${cover}` : ''}</div>}
   <div>
@@ -17,5 +24,10 @@ const img = cover ? findAsset(`figures/${cover}`) : null;
     <p class="sub">{subtitle}</p>
     <p>{summary}</p>
     {tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+    {!href && links.length > 0 && (
+      <div class="links card-links">
+        {links.map((l) => <a href={url(l.href)} target="_blank" rel="noopener">{l.label}</a>)}
+      </div>
+    )}
   </div>
-</a>
+</Tag>

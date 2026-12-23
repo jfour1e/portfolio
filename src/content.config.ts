@@ -13,6 +13,7 @@ const entry = z.object({
   links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
+  page: z.boolean().default(true),
 });
 
 export const collections = {

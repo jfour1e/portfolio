@@ -22,10 +22,7 @@ const featured = [...research, ...projects].sort((a, b) => (a.base === b.base ? 
     <div>
       <p class="label">Applied Mathematics & Data Science · Boston University</p>
       <h1>{site.name}</h1>
-      <p class="lede">
-        I build probabilistic models of systems that change over time, and I don’t trust a fit
-        until I’ve shown on simulated data that it recovers the parameters it claims to measure.
-      </p>
+     
       <div class="links">
         <a href={`mailto:${site.email}`}>{site.email}</a>
         <a href={site.github}>GitHub</a>
@@ -41,23 +38,14 @@ const featured = [...research, ...projects].sort((a, b) => (a.base === b.base ? 
     <div>
       <p class="label">About</p>
       <p>
-        I’m a senior at Boston University finishing a dual degree in applied mathematics and data
-        science (December 2026). Most of my work is about inferring hidden structure from noisy
-        sequential data: how an animal’s decision strategy shifts over thousands of trials, or how
-        much risk a portfolio is really taking against its benchmark.
+        I graduated from Boston University in December 2026 with a B.A. in Applied Mathematics and a B.S. in Data Science. My coursework leaned toward proof based mathematics (real analysis, complex analysis, measure theory) alongside the probabilistic and computational side of data science: Bayesian statistics, time series forecasting, stochastic algorithms, linear and dual programming. 
       </p>
       <p>
-        In <a href="https://github.com/depasquale-lab">Brian DePasquale’s computational neuroscience lab</a>,{' '}
-        I co-authored <a href={url('/projects/statespacedynamics/')}>StateSpaceDynamics.jl</a>, a Julia library for
-        state-space models published in JOSS, and contributed to a{' '}
-        <a href={url('/research/')}>state-dependent drift-diffusion model</a> of rat decision-making. I also built a
-        simulation-based inference pipeline for decision models whose likelihood can’t be written down.
+        At BU, I was a researcher in the <a href="https://depasquale-lab.github.io">Depasquale Lab</a>, advised by Ryan Senne and <a href="https://www.bu.edu/cds-faculty/profile/brian-depasquale">Brian DePasquale</a>. 
+        I worked on <a href={url('/research/statespacedynamics/')}>StateSpaceDynamics.jl</a>, a fast, general Julia library for state-space models published in JOSS. I also studied how hidden states shape behavior over time, contributing to a <a href={url('/research/')}>state-dependent drift-diffusion model</a> of decision-making, and used <a href={url('/research/sbi-drift-diffusion/')}>simulation-based inference</a> to fit decision models with intractable likelihoods.
       </p>
       <p>
-        On the finance side, I’m Chief Risk Officer of the BU Finance & Investment Club, where I built the
-        factor-model risk system and optimizer that now rebalances the club’s $1.3M equity fund. What links
-        the two is the same habit: I want to know what the data can and can’t tell me before I trust a
-        result, whether that result is a posterior or a backtest.
+        Outside of work, I play a lot of tennis and squash, and I watch a lot of tennis too.
       </p>
     </div>
     <aside>
@@ -68,7 +56,7 @@ const featured = [...research, ...projects].sort((a, b) => (a.base === b.base ? 
 
   {(current.length > 0 || isDev) && (
     <section class="prose">
-      <h2>Currently reading</h2>
+      <h2>Interesting Papers</h2>
       {current.length === 0 && <div class="todo">Add papers with status: 'reading' in src/data/reading.ts</div>}
       <ul class="reading">
         {current.map((p) => (
@@ -83,28 +71,4 @@ const featured = [...research, ...projects].sort((a, b) => (a.base === b.base ? 
     </section>
   )}
 
-  <section class="prose">
-    <h2>Recently read</h2>
-    <ul class="reading">
-      {recent.map((p) => (
-        <li>
-          <p class="cite"><a href={p.href}>{p.title}</a></p>
-          <p class="meta">{p.authors} · {p.venue} {p.year}</p>
-          <p class="muted" style="font-size:1rem;margin:0 0 .4rem">{p.why}</p>
-          {showTake(p.take) ? <p class="take">{p.take}</p>
-            : isDev && <div class="todo">Add your take in src/data/reading.ts</div>}
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section>
-    <h2>Selected work</h2>
-    <div class="cards">
-      {featured.map((e) => (
-        <EntryCard href={`/${e.base}/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
-          summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
-      ))}
-    </div>
-  </section>
 </Base>

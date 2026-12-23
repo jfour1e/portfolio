@@ -6,34 +6,37 @@ import { otherProjects } from '../data/other-projects';
 
 const entries = (await getCollection('projects', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="Projects" description="Open-source software, portfolio construction and machine-learning projects.">
+<Base title="Projects" description="Portfolio construction, numerical methods and machine-learning projects.">
   <section class="prose">
     <p class="label">Personal projects</p>
     <h1>Projects</h1>
-    <p class="muted">Each write-up covers the question, what I built, the results (including the ones that didn’t work), and what I’d change.</p>
   </section>
 
   <section>
     <div class="cards">
       {entries.map((e) => (
-        <EntryCard href={`/projects/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
-          summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
+        <EntryCard
+          href={e.data.page ? `/projects/${e.id}/` : undefined}
+          title={e.data.title} subtitle={e.data.subtitle} summary={e.data.summary}
+          status={e.data.status} tags={e.data.tags} cover={e.data.cover} links={e.data.links} />
       ))}
     </div>
   </section>
 
-  <section>
-    <h2>Other projects</h2>
-    <ul class="compact">
-      {otherProjects.map((p) => (
-        <li>
-          <div><h4>{p.title}</h4><div class="sub">{p.sub}</div></div>
-          <div>
-            <p>{p.body}</p>
-            {p.links.length > 0 && <div class="links">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</div>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
+  {otherProjects.length > 0 && (
+    <section>
+      <h2>Other projects</h2>
+      <ul class="compact">
+        {otherProjects.map((p) => (
+          <li>
+            <div><h4>{p.title}</h4><div class="sub">{p.sub}</div></div>
+            <div>
+              <p>{p.body}</p>
+              {p.links.length > 0 && <div class="links">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</div>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>

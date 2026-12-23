@@ -34,12 +34,10 @@ export const publications: Pub[] = [
   },
 ];
 
-/** Technical notes: PDFs live in /public/papers. Shown only once the file exists. */
 export const notes = [
   {
     title: 'Inverse-Wishart priors for covariance estimation',   // TODO: use the PDF's real title
-    summary:
-      'Supplementary derivation. TODO: one or two sentences on what the note derives and where it is used.',
+    summary: 'Supplementary derivation.',                         // TODO: one or two sentences
     file: 'papers/inverse-wishart-prior',   // -> public/papers/inverse-wishart-prior.pdf
   },
 ];

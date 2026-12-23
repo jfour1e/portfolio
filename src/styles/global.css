@@ -229,3 +229,25 @@ td.hl { color: var(--accent); font-weight: 650; }
 .hero ~ section .card:hover { border-color: var(--accent); }
 .hero ~ section .card .thumb { aspect-ratio: 16 / 9; }
 @media (max-width: 760px) { .hero ~ section .cards { grid-template-columns: 1fr; } }
+
+
+/* ---------- Research: publications with contributions ---------- */
+.pub-list { list-style: none; padding: 0; margin: 0; }
+.pub { padding: 2rem 0 1rem; border-top: 1px solid var(--rule); margin: 0; }
+.pub > * { max-width: var(--measure); }
+.pub h3 { margin: 0.35rem 0 0.5rem; font-size: 1.3rem; }
+.pub-authors { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); margin: 0 0 0.6rem; }
+.pub-authors .me { color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+.pub .links { margin-bottom: 1rem; }
+.pub-summary { margin: 0 0 1rem; }
+.contrib { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 0.8rem 1.1rem; border-radius: 0 4px 4px 0; margin: 0 0 1rem; }
+.contrib .label { color: var(--accent); margin-bottom: 0.4rem; }
+.contrib ul { margin: 0; padding-left: 1.1rem; }
+.contrib li { font-size: 1rem; margin-bottom: 0.3rem; }
+
+/* ---------- Cards without their own page ---------- */
+.card.static:hover h3 { color: inherit; }
+.card-links { margin-top: 0.75rem; }
+
+
+.research-intro > * { max-width: var(--wide); }

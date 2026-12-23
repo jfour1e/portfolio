@@ -1,47 +1,12 @@
 ---
 title: Risk-aware portfolio construction for a $1.3M student equity fund
-subtitle: BU Finance & Investment Club · Chief Risk Officer · Python, cvxpy
-summary: Built the fund’s first risk system, a PCA factor model with a tracking-error-minimizing optimizer against IWM. The fund went from 17 to 30 positions, rebalancing dropped from a day of manual work to a 5-minute run, and realized tracking error was 12% annualized.
-status: Live at BUFC
-tags: [Python, cvxpy, factor models, convex optimization]
+subtitle: BU Finance & Investment Club 
+summary: The club’s Russell 2000-benchmarked equity fund had no risk system, held 17 positions sized by judgment, and rebalanced once a quarter. I built a convex optimizer that minimizes tracking error against IWM, and outputs a trade sheet ready for execution. The fund now holds 30 positions, runs at a measured 12% annualized realized tracking error (Jan–Jun 2026).
+tags: [Python, MOSEK, PCA, Convex Optimization]
 cover: bufc/dashboard
-featured: true
-order: 3
+order: 1
+page: false
+featured: false
 links:
   - { label: Code, href: 'https://github.com/jfour1e/BUFC-fund-dashboard' }
 ---
-import Figure from '../../components/Figure.astro';
-
-## Overview
-
-The club’s long-only equity fund had no risk system. Position sizes were set by judgment, and the
-portfolio changed only once a quarter. It held 17 positions, only 9 of them individual stocks. My
-question was whether the fund could hold more names and trade more often while actually measuring
-the risk it was taking against its benchmark, **IWM** (the Russell 2000 ETF).
-
-## My contribution
-
-I built a Python pipeline that pulls historical prices, computes rolling statistics, and estimates a
-**statistical factor model** from principal components. Rebalancing is a convex program in cvxpy:
-choose weights that minimize tracking-error variance against IWM, subject to long-only and
-sector-limit constraints, using the factor model as the covariance matrix:
-
-$$
-\min_{w}\ (w - w_{b})^{\top}\big(B\,\Lambda\,B^{\top} + D\big)(w - w_{b})
-\quad \text{s.t.}\quad \mathbf{1}^{\top}w = 1,\ \ w \ge 0,\ \ \ell_s \le \textstyle\sum_{i\in s} w_i \le u_s .
-$$
-
-Here $B$ holds the PCA loadings, $\Lambda$ the factor variances, and $D$ each stock’s idiosyncratic
-variance. The output is an automated trade sheet that goes straight to execution.
-
-<Figure src="bufc/dashboard" n={1} wide caption="Risk dashboard: active weights, sector exposures and tracking error against IWM." />
-
-## Results
-
-- **Breadth:** 17 positions (9 stocks) → **30 positions** (20 stocks plus 10 index positions).
-- **Risk, measured for the first time:** **realized** tracking error against IWM was **12% annualized**
-  from January to June 2026.
-- **Workflow:** rebalancing went from a full day of manual work once a quarter to a **5-minute run**,
-  so the team can act on many more trade ideas.
-
-<Figure src="bufc/tracking-error" n={2} caption="Rolling realized tracking error vs. IWM, January–June 2026." />

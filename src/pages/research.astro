@@ -1,81 +1,88 @@
 ---
 import Base from '../layouts/Base.astro';
 import EntryCard from '../components/EntryCard.astro';
+import Figure from '../components/Figure.astro';
 import { getCollection } from 'astro:content';
 import { publications, notes, ME } from '../data/publications';
 import { findAsset, isDev, url } from '../lib/assets';
-import Todo from '../components/Todo.astro';
 
-const entries = (await getCollection('research', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
-const noteFiles = notes.map((n) => ({ ...n, url: findAsset(n.file, ['.pdf']) }));
+const pubs = publications ?? [];
+const writeups = new Set(pubs.map((p) => p.writeup).filter(Boolean));
+
+// Research write-ups that aren't already attached to a publication above
+const projects = (await getCollection('research', (e) => !e.data.draft && !writeups.has(e.id)))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const noteFiles = (notes ?? []).map((n) => ({ ...n, url: findAsset(n.file, ['.pdf']) }));
+const showNotes = noteFiles.some((n) => n.url) || isDev;
 ---
-<Base title="Research" description="Research on time-varying models of decision-making: regime switching and simulation-based inference.">
-  <section class="prose">
-    <p class="label">Research</p>
-    <h1>How do decision strategies change over time?</h1>
-    <p class="lede muted" style="font-size:1.2rem">
-      I’ve built progressively harder models of how an animal’s decision strategy evolves across a
-      session. I started with regime switching (a DDM-HMM), then moved to simulation-based inference once
-      the likelihood became intractable. The constant is that I don’t trust a fit until I’ve shown on
-      simulated data that I can recover the true parameters.
+<Base title="Research" description="Research on state-space models and time-varying models of decision-making.">
+  <section class="prose research-intro">
+    <h1>Research</h1>
+    <p>
+      In my research, I have learned to build and fit the core tools of the field: state-space models (HMMs, linear and switching dynamical systems), 
+      fit with EM, variational inference and Laplace approximations, and neural networks used as inference engines, like the normalizing flows I trained to learn posteriors from simulated data. I’ve also had exposure to VAEs and other deep latent-variable models.
+    </p>
+    <p>
+      None of these tools are specific to neuroscience. The same latent state models detect regime changes in financial markets, and filter noisy signals in engineering. In each case the problem is the same: infer a hidden state from noisy observations over time.
     </p>
   </section>
 
   <section>
-    <h2>Projects</h2>
-    <div class="cards">
-      {entries.map((e) => (
-        <EntryCard href={`/research/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
-          summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
-      ))}
-    </div>
-  </section>
-
-  <section class="prose">
-    <h2>Where it started: a DDM-HMM</h2>
-    <p>
-      The DDM-HMM is a hidden Markov model whose states are drift-diffusion models. The animal moves
-      between a few latent states, each with its own drift, bias and decision-commitment time, fit jointly
-      to choices and reaction times. Rats trained around the clock in an autonomous facility produced over
-      half a million trials. The model found recurring states that line up with feeding schedules and the
-      light–dark cycle.
-    </p>
-    <Todo>Add one sentence on your own contribution to the DDM-HMM (e.g. what you implemented or fit).</Todo>
-    <div class="links">
-      <a href="https://www.biorxiv.org/content/10.64898/2026.05.25.727672v1">Preprint (bioRxiv 2026)</a>
-      <a href="https://github.com/depasquale-lab/24_Hour_Behavior">Code</a>
-    </div>
-  </section>
-
-  <section class="prose">
     <h2>Publications</h2>
-    <ul class="pubs">
-      {publications.map((p) => (
-        <li>
-          <div class="t">{p.title}</div>
-          <div class="a">
-            {p.authors.map((a, i) => (<><span class={a === ME ? 'me' : undefined}>{a}</span>{i < p.authors.length - 1 ? ', ' : ''}</>))}
+    <ol class="pub-list">
+      {pubs.map((p) => (
+        <li class="pub">
+          <div class="pub-meta">
+            <span class="status">{p.venue.toLowerCase().includes('preprint') ? 'Preprint' : 'Published'} · {p.year}</span>
           </div>
-          <div class="a"><em>{p.venue}</em>, {p.year}</div>
-          <div class="links" style="margin-top:.4rem">
-            {p.links.map((l) => <a href={url(l.href)} class={l.href.startsWith('/') ? 'internal' : undefined}>{l.label}</a>)}
+          <h3>{p.title}</h3>
+          <p class="pub-authors">
+            {(p.authors ?? []).map((a, i) => (<><span class={a === ME ? 'me' : undefined}>{a}</span>{i < p.authors.length - 1 ? ', ' : ''}</>))}
+            <br /><em>{p.venue}</em>
+          </p>
+          <div class="links">
+            {(p.links ?? []).map((l) => <a href={url(l.href)}>{l.label}</a>)}
+            {p.writeup && <a class="internal" href={url(`/research/${p.writeup}/`)}>Full write-up</a>}
           </div>
+          <p class="pub-summary">{p.summary}</p>
+          {p.figure && <Figure src={p.figure.src} caption={p.figure.caption} />}
+          {(p.contribution ?? []).length > 0 && (
+            <div class="contrib">
+              <p class="label">My contribution</p>
+              <ul>{p.contribution.map((c) => <li>{c}</li>)}</ul>
+            </div>
+          )}
         </li>
       ))}
-    </ul>
+    </ol>
   </section>
 
-  <section class="prose">
-    <h2>Technical notes</h2>
-    <ul class="pubs">
-      {noteFiles.map((n) => (n.url || isDev) && (
-        <li>
-          <div class="t">{n.title}</div>
-          <p class="a" style="margin:.2rem 0 .4rem">{n.summary}</p>
-          {n.url ? <div class="links"><a href={n.url}>PDF</a></div>
-                 : <div class="todo">Add public/{n.file}.pdf</div>}
-        </li>
-      ))}
-    </ul>
-  </section>
+  {projects.length > 0 && (
+    <section>
+      <h2>Research projects</h2>
+      <div class="cards">
+        {projects.map((e) => (
+          <EntryCard href={`/research/${e.id}/`} title={e.data.title} subtitle={e.data.subtitle}
+            summary={e.data.summary} status={e.data.status} tags={e.data.tags} cover={e.data.cover} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {showNotes && (
+    <section class="prose">
+      <h2>Technical notes</h2>
+      <ul class="pubs">
+        {noteFiles.map((n) => (n.url || isDev) && (
+          <li>
+            <div class="t">{n.title}</div>
+            <p class="a" style="margin:.2rem 0 .4rem">{n.summary}</p>
+            {n.url ? <div class="links"><a href={n.url}>PDF</a></div>
+                   : <div class="todo">Add public/{n.file}.pdf</div>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>

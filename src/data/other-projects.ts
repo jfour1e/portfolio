@@ -2,9 +2,9 @@
 export const otherProjects = [
   {
     title: 'Regime detection in gold & silver futures',
-    sub: 'HMMs · 15-minute data, 2010–2024',
+    sub: 'Hidden Markov Models · information driven sampling',
     body:
-      'Hidden Markov models fit to precious-metal futures under three sampling schemes: time bars, volatility bars and directional-change events. A purged K-fold scheme kept look-ahead bias out of the evaluation. In bootstrapped backtests, directional-change sampling gave the most stable regime inference. Live pipeline: Databento → AWS EC2 → brokerage REST API.',
+      'Hidden Markov models fit to precious-metal futures under three sampling schemes: time bars, volatility bars and directional-change events. A purged K-fold scheme kept look-ahead bias out of the evaluation. In bootstrapped backtests, directional-change sampling gave the most stable regime inference. Live pipeline: Date vendor → AWS EC2 → brokerage REST API.',
     links: [] as { label: string; href: string }[],
   },
   {

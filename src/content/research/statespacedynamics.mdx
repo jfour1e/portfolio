@@ -3,9 +3,9 @@ title: StateSpaceDynamics.jl
 subtitle: Fast latent state-space modeling in Julia · JOSS 2025 · third of five authors
 summary: The first full state-space modeling toolkit in Julia. I implemented the mixture models, the original HMMs and their emission models, and parts of the LDS code, then profiled and restructured the hot paths for speed.
 status: Published in JOSS
-tags: [Julia, HMM, LDS, EM, performance]
+tags: [Julia, HMM, LDS, Mixture Models, EM]
 cover: ssd/lds-benchmark
-featured: true
+featured: false
 order: 1
 links:
   - { label: Paper, href: 'https://doi.org/10.21105/joss.08077' }
@@ -64,7 +64,5 @@ composes with the rest of the Julia ecosystem.
 - **Speed.** In the LDS benchmark, runtime grows linearly with sequence length. At $T = 1000$,
   StateSpaceDynamics.jl is roughly **3–11× faster than pykalman** and within roughly **1.5–4× of
   Dynamax**, which compiles through JAX/XLA.
-- **HMM fitting is ~20% faster** since the HiddenMarkovModels.jl integration.
-- **In use** for probabilistic modeling in neuroscience. Version 1.0.1 is coming in the next few months.
-
+- **Currently in use** for probabilistic modeling in neuroscience.
 <Figure src="ssd/lds-benchmark" n={1} wide caption="LDS fitting benchmark: median runtime vs. sequence length T for StateSpaceDynamics.jl, Dynamax and pykalman. Each panel is one model size (latent and observation dimension). Redrawn from the benchmark data in the package repository." />

@@ -11,5 +11,4 @@ export const nav = [
   { href: '/', label: 'Home' },
   { href: '/research/', label: 'Research' },
   { href: '/projects/', label: 'Projects' },
-  { href: '/cv/', label: 'CV' },   // shown only once public/cv.pdf exists
 ];
